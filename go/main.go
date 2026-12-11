@@ -58,9 +58,24 @@ func buildDSN(getenv func(string) string) (string, error) {
 		return "", fmt.Errorf("missing required environment variables: %s (or set ORACLE_DSN)", strings.Join(missing, ", "))
 	}
 
-	var urlOptions map[string]string
+	urlOptions := map[string]string{}
 	if service == "" && sid != "" {
-		urlOptions = map[string]string{"SID": sid}
+		urlOptions["SID"] = sid
+	}
+	if ssl := strings.TrimSpace(getenv("ORACLE_SSL")); ssl != "" {
+		urlOptions["SSL"] = ssl
+	}
+	if sslVerify := strings.TrimSpace(getenv("ORACLE_SSL_VERIFY")); sslVerify != "" {
+		urlOptions["SSL VERIFY"] = sslVerify
+	}
+	if wallet := strings.TrimSpace(getenv("ORACLE_WALLET")); wallet != "" {
+		urlOptions["WALLET"] = wallet
+	}
+	if walletPass := getenv("ORACLE_WALLET_PASSWORD"); walletPass != "" {
+		urlOptions["WALLET PASSWORD"] = walletPass
+	}
+	if len(urlOptions) == 0 {
+		urlOptions = nil
 	}
 
 	return go_ora.BuildUrl(host, port, service, user, password, urlOptions), nil
